@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Longueurs en folie – CM1 · CM2</title>
+<meta name="claude:search" content="Site interactif de mathématiques pour le cycle 3 (CM1 et CM2) sur les mesures de longueurs. On y lit une règle, choisit la bonne unité, explore un tableau de conversion, convertit, résout des problèmes et relève un défi. Style ludique avec animations, étoiles et niveaux CM1 / CM2.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff8ec;--card:#fff;--ink:#2b2d42;--mut:#6b6f85;--a:#ff7a3d;--b:#2a9d8f;--c:#5b6cff;--ok:#2e9e5b;--ko:#d64550;--line:#ead9c0;--rul:#ffe08a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1f2b;--card:#2a2d3e;--ink:#f1f1f6;--mut:#aab0c8;--line:#43465c;--rul:#6b5a1e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1d1f2b;--card:#2a2d3e;--ink:#f1f1f6;--mut:#aab0c8;--line:#43465c;--rul:#6b5a1e;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Fredoka,"Trebuchet MS",system-ui,sans-serif}
+.w{max-width:860px;margin:0 auto;padding:16px}
+h1{margin:0;font-size:clamp(26px,6vw,40px)}h1 span{display:inline-block;animation:wob 2.5s ease-in-out infinite}
+@keyframes wob{50%{transform:rotate(-12deg) scale(1.15)}}
+.sub{color:var(--mut);margin:2px 0 12px}
+.lv{display:flex;gap:8px;margin:8px 0}
+.chip,.st,.go,.opt,.nx{font:inherit;cursor:pointer;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:8px 14px;transition:transform .15s}
+.chip:hover,.st:hover,.opt:hover{transform:translateY(-2px)}
+.chip.on{background:var(--c);border-color:var(--c);color:#fff;font-weight:600}
+.nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0 14px}
+.st{text-align:center;padding:8px 6px}.st.on{border-color:var(--a);background:var(--a);color:#fff}
+.st small{display:block;letter-spacing:2px;font-size:13px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;margin:10px 0}
+.tip{background:var(--card);border-left:6px solid var(--b);border-radius:12px;padding:10px 14px;margin:8px 0}
+.q{font-size:21px;margin:6px 0 10px}.qh{display:flex;gap:10px;align-items:center;color:var(--mut);font-size:14px}
+progress{flex:1;accent-color:var(--b);height:10px}
+.emo{font-size:54px;animation:bob 1.6s ease-in-out infinite;display:inline-block}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input,select{font:inherit;font-size:20px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:150px}
+select{width:auto}
+.go,.nx{background:var(--b);border-color:var(--b);color:#fff;font-weight:600}
+.opts{display:flex;gap:10px;flex-wrap:wrap}.opt{font-size:20px;min-width:80px}
+.fb{min-height:28px;margin-top:10px;font-weight:600}.fb.ok{color:var(--ok)}.fb.ko{color:var(--ko)}
+.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.rl{width:100%;height:auto;color:var(--ink)}.bar{transition:width 1.3s cubic-bezier(.3,1.3,.5,1)}
+table{border-collapse:collapse;width:100%;text-align:center;margin:10px 0}
+th,td{border:2px solid var(--line);padding:6px 2px;font-size:20px}th{background:var(--rul)}
+td{height:52px;font-weight:600}td.z{color:var(--line)}td.sel{background:var(--c);color:#fff;border-right:5px solid var(--a)}
+td b{display:inline-block;animation:pop .4s}@keyframes pop{from{transform:scale(0)}}
+.cf{position:fixed;pointer-events:none;font-size:24px;animation:fly 1s ease-out forwards;z-index:9}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(360deg);opacity:0}}
+.big{font-size:44px;letter-spacing:6px}
+footer{color:var(--mut);font-size:13px;margin:16px 0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body><div class="w">
+<h1><span>📏</span> Longueurs en folie</h1>
+<p class="sub">Mesurer, choisir l’unité, convertir, résoudre : avance pas à pas et gagne tes étoiles !</p>
+<div class="lv" id="lv"></div><div class="nav" id="nav"></div><div id="main"></div>
+<footer>Parcours de cycle 3 sur les longueurs (CM1 : entiers, unités usuelles ; CM2 : décimaux, hm et dam, problèmes à étapes), à confronter aux programmes en vigueur.</footer>
+</div>
+<script>
+const U=[["km",3],["hm",2],["dam",1],["m",0],["dm",-1],["cm",-2],["mm",-3]],E=Object.fromEntries(U);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[R(0,a.length-1)],rd=x=>Math.round(x*1e6)/1e6;
+const fr=n=>{let[i,d]=String(rd(n)).split(".");i=i.replace(/\B(?=(\d{3})+(?!\d))/g,"\u202f");return d?i+","+d:i};
+const conv=(v,a,b)=>rd(v*10**(E[a]-E[b]));
+let L="CM1",S=0,G={};
+try{G=JSON.parse(localStorage.getItem("lg")||"{}");L=G.L||"CM1"}catch(e){}
+const save=()=>{try{localStorage.setItem("lg",JSON.stringify({...G,L}))}catch(e){}};
+function boom(el){const r=el.getBoundingClientRect();for(let i=0;i<14;i++){const s=document.createElement("span");s.className="cf";s.textContent=pick(["🎉","⭐","✨","🌟"]);s.style.left=r.left+r.width/2+"px";s.style.top=r.top+"px";s.style.setProperty("--dx",R(-130,130)+"px");s.style.setProperty("--dy",R(-170,-40)+"px");document.body.appendChild(s);setTimeout(()=>s.remove(),1000)}}
+
+/* générateurs */
+function ruler(s,e){let t="";for(let m=0;m<=160;m++){const x=20+m*5,h=m%10?m%5?12:20:30;t+=`<line x1="${x}" x2="${x}" y1="0" y2="${h}" stroke="currentColor"/>`;if(m%10==0)t+=`<text x="${x}" y="50" text-anchor="middle" font-size="16" fill="currentColor">${m/10}</text>`}
+return `<svg class="rl" viewBox="0 0 840 130"><rect x="10" y="62" width="820" height="62" rx="6" fill="var(--rul)"/><rect class="bar" x="${20+s*5}" y="14" height="30" rx="8" fill="var(--a)" style="width:0" data-w="${(e-s)*5}"/><line x1="${20+s*5}" x2="${20+s*5}" y1="14" y2="70" stroke="var(--c)" stroke-dasharray="4"/><line x1="${20+e*5}" x2="${20+e*5}" y1="14" y2="70" stroke="var(--c)" stroke-dasharray="4"/><g transform="translate(0,62)">${t}</g></svg>`}
+function gRuler(){const o=pick(["Ce crayon","Cette bandelette","Cette clé","Ce ruban","Cette gomme"]);
+ if(L==="CM1"){const l=R(25,140);return{t:`${o} commence à 0. Quelle est sa longueur en <b>mm</b> ?`,vis:ruler(0,l),ans:l,u:"mm",h:"Compte les cm entiers (1 cm = 10 mm), puis les petits traits."}}
+ const s=R(1,4)*10,l=R(25,110);return{t:`${o} ne commence pas à 0 ! Quelle est sa longueur en <b>cm</b> ?`,vis:ruler(s,s+l),ans:l/10,u:"cm",h:"Longueur = fin − début. Lis chaque extrémité sur la règle."}}
+const UN=[["la hauteur de la porte de la classe","m"],["la longueur d’une fourmi","mm"],["la distance Paris – Lyon","km"],["la largeur d’un cahier","cm"],["l’épaisseur d’une pièce","mm"],["la longueur d’un terrain de foot","m"],["la longueur d’un stylo","cm"],["la hauteur de la tour Eiffel","m"],["une étape du Tour de France","km"],["la longueur d’un grain de riz","mm"],["la longueur d’une piscine","m"],["la taille d’un élève de CM1","cm"]];
+function gUnit(){const[x,a]=pick(UN);return{t:`Quelle unité choisir pour mesurer <b>${x}</b> ?`,opts:["mm","cm","m","km"],ans:a,h:"Imagine l’objet : tient-il dans ta main, dans la classe, dans une ville ?"}}
+function gConv(){const P=L==="CM1"?["km","m","dm","cm","mm"]:U.map(u=>u[0]);let a,b;do{a=pick(P);b=pick(P)}while(a===b||Math.abs(E[a]-E[b])>3);
+ const d=E[a]-E[b];let v;if(d>0)v=L==="CM1"?R(1,60):pick([R(1,60),R(11,99)/10,R(101,999)/100]);else v=L==="CM1"?R(1,40)*10**(-d):R(100,9999);
+ const em={km:"🚗",hm:"🏃",dam:"🚌",m:"🚪",dm:"✋",cm:"✏️",mm:"🐜"}[a];
+ return{emo:em,t:`${fr(v)} ${a} = ? ${b}`,ans:conv(v,a,b),u:b,h:`1 ${d>0?a:b} = ${fr(10**Math.abs(d))} ${d>0?b:a}. ${d>0?"Unité plus petite : on multiplie.":"Unité plus grande : on divise."}`}}
+const fm=c=>`${Math.floor(c/100)} m ${c%100} cm`;
+function gPb(){const f=L==="CM1"?[()=>{const a=R(3,4),k=R(3,5),p=pick([20,25,30,35,40]);return{emo:"🎀",t:`Mia a un ruban de ${a} m. Elle coupe ${k} bracelets de ${p} cm chacun. Combien de <b>cm</b> de ruban lui reste-t-il ?`,ans:a*100-k*p,u:"cm",h:"Convertis le ruban en cm, calcule la longueur utilisée, puis soustrais."}},
+()=>{const a=R(2,6),b=pick([250,400,750,850]);return{emo:"🥾",t:`Samedi, la classe randonne ${a} km. Dimanche, elle marche ${b} m. Quelle distance totale en <b>m</b> ?`,ans:a*1000+b,u:"m",h:"1 km = 1 000 m : convertis avant d’additionner."}},
+()=>{const A=R(300,340),B=R(250,299);return{emo:"🏅",t:`Au saut en longueur, Léa saute ${fm(A)} et Tom ${fm(B)}. Quelle est la différence en <b>cm</b> ?`,ans:A-B,u:"cm",h:"Écris les deux sauts en cm, puis soustrais."}},
+()=>{const l=R(8,15),w=R(30,70);return{emo:"🖼️",t:`Un cadre rectangulaire mesure ${l} cm de long et ${w} mm de large. Quel est son périmètre en <b>mm</b> ?`,ans:2*(l*10+w),u:"mm",h:"Périmètre = 2 × (longueur + largeur), dans la même unité."}}]
+:[()=>{const s=R(100,250)/10,k=R(5,12),m=R(1,9)*100;return{emo:"🚴",t:`Étape 1 : ${fr(s)} km. Étape 2 : ${k} km ${m} m. Quelle distance totale en <b>km</b> ?`,ans:rd(s+k+m/1000),u:"km",h:"Convertis les ${m} m en km avant d’additionner.".replace("${m}",m)}},
+()=>{const p=pick([25,40,50,75]),k=R(3,8);return{emo:"🔧",t:`Un plombier a un tuyau de ${fr(k*p/100)} m. Il le coupe en morceaux de ${p} cm. Combien de morceaux obtient-il ?`,ans:k,u:"",h:"Convertis le tuyau en cm, puis divise."}},
+()=>{const v=pick([1.2,0.8,1.5,2.4]),h=R(2,5);return{emo:"🐌",t:`Un escargot avance de ${fr(v)} m par heure. Quelle distance parcourt-il en ${h} heures, en <b>cm</b> ?`,ans:rd(v*h*100),u:"cm",h:"Multiplie la distance par le nombre d’heures, puis convertis en cm."}},
+()=>{const l=R(11,30)/10,w=R(30,80);return{emo:"🌾",t:`Un champ rectangulaire mesure ${fr(l)} hm de long et ${w} m de large. Quel est son périmètre en <b>m</b> ?`,ans:rd(2*(l*100+w)),u:"m",h:"1 hm = 100 m. Périmètre = 2 × (longueur + largeur)."}}];
+ return pick(f)()}
+const AD=[["km","hm"],["hm","dam"],["dam","m"],["m","dm"],["dm","cm"],["cm","mm"]];
+function gRel(){const P=L==="CM1"?[["m","dm"],["dm","cm"],["cm","mm"],["m","cm"],["km","m"]]:[...AD,["m","cm"],["km","m"],["dm","mm"]];
+ const[a,b]=pick(P),inv=L==="CM2"&&Math.random()<.5,[x,y]=inv?[b,a]:[a,b],d=Math.abs(E[a]-E[b]),n=fr(10**d);
+ const vis=d===1?`<div style="display:flex;gap:3px;margin:8px 0">${Array.from({length:10},(_,i)=>`<div style="flex:1;height:26px;border-radius:6px;background:var(--b);animation:pop .4s both ${i*.08}s"></div>`).join("")}</div><small>1 ${a} découpé en 10 morceaux de 1 ${b}</small>`:"";
+ return{emo:"🔗",t:`1 ${x} = ? ${y}`,vis,ans:conv(1,x,y),u:y,h:`Il y a ${n} ${b} dans 1 ${a}.${inv?` Donc 1 ${b} est la part d’un partage de 1 ${a} en ${n} : 1 ÷ ${n}.`:""}`}}
+function gDec(){const a=R(1,9),b=R(11,95),c=a*100+b;return L==="CM1"||Math.random()<.5?{emo:"🧵",t:`${a} m ${b} cm = ? cm`,ans:c,u:"cm",h:`${a} m = ${a*100} cm, puis ajoute ${b} cm.`}:{emo:"🧵",t:`${c} cm = ? m`,ans:rd(c/100),u:"m",h:"100 cm = 1 m, donc 1 cm = 0,01 m."}}
+const gDef=()=>pick([gRuler,gUnit,gConv,gConv,gDec,gPb])();
+
+/* moteur d’exercices */
+function run(box,gen,n,sid){let i=0,sc=0,q,tr;
+ const nx=()=>{if(i>=n)return fin();i++;tr=0;q=gen();dr()};
+ const show=()=>q.opts?q.ans:fr(q.ans)+(q.u?" "+q.u:"");
+ function dr(){box.innerHTML=`<div class="card"><div class="qh"><span>Question ${i}/${n}</span><progress max="${n}" value="${i-1}"></progress></div>${q.emo?`<div class="emo">${q.emo}</div>`:""}<p class="q">${q.t}</p>${q.vis||""}${q.opts?`<div class="opts">${q.opts.map(o=>`<button class="opt">${o}</button>`).join("")}</div>`:`<div class="row"><input id="a" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ta réponse"><b>${q.u||""}</b><button class="go">Valider</button></div>`}<div class="fb" id="fb"></div></div>`;
+  const bar=box.querySelector(".bar");if(bar){setTimeout(()=>bar.style.width=bar.dataset.w+"px",80);setTimeout(()=>bar.setAttribute("width",bar.dataset.w),1500)}
+  const inp=box.querySelector("#a"),card=box.querySelector(".card"),fb=box.querySelector("#fb");
+  if(inp){inp.focus();inp.onkeydown=e=>{if(e.key==="Enter"||e.keyCode===13){e.preventDefault();chk(inp.value)}}}
+  box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>chk(b.textContent,b));
+  const go=box.querySelector(".go");if(go)go.onclick=()=>chk(inp.value);
+  function end(ok,msg){fb.className="fb "+(ok?"ok":"ko");fb.innerHTML=msg+` <button class="nx">${i>=n?"Résultat":"Suivant →"}</button>`;card.querySelectorAll("button:not(.nx),input").forEach(x=>x.disabled=true);const b=fb.querySelector(".nx");b.onclick=nx;b.focus();if(ok)boom(b)}
+  function chk(v,btn){if(card.querySelector(".nx"))return;
+   const x=parseFloat(String(v).replace(/[\s\u202f]/g,"").replace(",","."));
+   if(!q.opts&&isNaN(x)){fb.className="fb ko";fb.textContent="Écris un nombre (avec une virgule si besoin).";inp.focus();return}
+   const ok=q.opts?v===q.ans:Math.abs(x-q.ans)<1e-6;
+   if(ok){if(!tr)sc++;end(true,pick(["Bravo !","Excellent !","Bien vu !","Exact !"])+(tr?" Tu as trouvé !":""))}
+   else{tr++;card.classList.remove("shake");void card.offsetWidth;card.classList.add("shake");
+    if(tr===1){fb.className="fb ko";fb.textContent="Pas tout à fait. Indice : "+q.h+" Essaie encore !";if(btn)btn.disabled=true;if(inp){inp.value="";inp.focus()}}
+    else end(false,"La réponse était <b>"+show()+"</b>.")}}}
+ function fin(){const r=sc/n,s=r>=.9?3:r>=.6?2:1;G[L+sid]=Math.max(G[L+sid]||0,s);save();nav();
+  box.innerHTML=`<div class="card" style="text-align:center"><div class="big">${"⭐".repeat(s)}${"☆".repeat(3-s)}</div><p class="q">${sc} / ${n} réussies du premier coup</p><button class="go" id="rj">Rejouer</button> ${sid<STEPS.length-1?`<button class="chip" id="sv">Étape suivante →</button>`:""}</div>`;
+  box.querySelector("#rj").onclick=()=>run(box,gen,n,sid);const sv=box.querySelector("#sv");if(sv)sv.onclick=()=>{S=sid+1;nav();page()};if(s>1)boom(box.querySelector(".big"))}
+ nx()}
+
+/* pages */
+const STEPS=[{t:"Mesurer",e:"📏",r:()=>`Place le 0 de la règle au début de l’objet et lis où il s’arrête. <b>1 cm = 10 mm</b>.${L==="CM2"?" Si l’objet ne commence pas à 0 : <b>fin − début</b>.":""}`},
+{t:"Quelle unité ?",e:"🧭",r:()=>"<b>mm</b> : les tout petits objets · <b>cm</b> : ce qui tient dans la main · <b>m</b> : une pièce, une personne · <b>km</b> : les trajets."},
+{t:"Unités voisines",e:"🔗",r:()=>"Entre deux unités qui se suivent, c’est toujours <b>×10</b> ou <b>÷10</b> : 1 dm = 10 cm et 1 cm = <b>0,1</b> dm (un dixième). Pas de « truc » : on raisonne avec les relations entre unités."},
+{t:"Convertir",e:"🔄",r:()=>`<b>1 km = 1 000 m · 1 m = 10 dm = 100 cm = 1 000 mm · 1 cm = 10 mm</b>${L==="CM2"?" · <b>1 hm = 100 m · 1 dam = 10 m</b>":""}. Vers une plus petite unité : on multiplie. Vers une plus grande : on divise. Appuie-toi sur les relations entre unités voisines, étape par étape.`},
+{t:"Problèmes",e:"🧩",r:()=>"Lis bien, repère les unités et <b>convertis avant de calculer</b>."},
+{t:"Défi",e:"🏆",r:()=>"10 questions mélangées. Montre que tu es un as des longueurs !"}];
+function nav(){document.querySelector("#lv").innerHTML=["CM1","CM2"].map(l=>`<button class="chip${l===L?" on":""}" data-l="${l}">${l}</button>`).join("");
+ document.querySelectorAll("#lv .chip").forEach(b=>b.onclick=()=>{L=b.dataset.l;save();nav();page()});
+ document.querySelector("#nav").innerHTML=STEPS.map((s,i)=>`<button class="st${i===S?" on":""}" data-i="${i}">${s.e} ${s.t}<small>${"★".repeat(G[L+i]||0)}${"☆".repeat(3-(G[L+i]||0))}</small></button>`).join("");
+ document.querySelectorAll(".st").forEach(b=>b.onclick=()=>{S=+b.dataset.i;nav();page()})}
+function page(){const m=document.querySelector("#main");m.innerHTML=`<div class="tip">💡 ${STEPS[S].r()}</div><div id="ex"></div>`;const ex=m.querySelector("#ex");
+ [()=>run(ex,gRuler,6,0),()=>run(ex,gUnit,8,1),()=>run(ex,gRel,8,2),()=>run(ex,()=>Math.random()<.3?gDec():gConv(),10,3),()=>run(ex,gPb,5,4),()=>run(ex,gDef,10,5)][S]();}
+nav();page();
+</script></body></html>
